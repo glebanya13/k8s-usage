@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Management</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        h1,
+        h2 {
+            margin-bottom: 20px;
+        }
+
+        .form-section {
+            margin-bottom: 30px;
+            padding: 20px;
+            border: 1px solid #ddd;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        input {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+        }
+
+        button {
+            padding: 8px 16px;
+            border: 1px solid #ddd;
+            cursor: pointer;
+            margin-right: 10px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th,
+        td {
+            padding: 10px;
+            text-align: left;
+            border: 1px solid #ddd;
+        }
+
+        th {
+            font-weight: bold;
+        }
+
+        .actions {
+            display: flex;
+            gap: 5px;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .error {
+            color: #f44336;
+            margin-top: 10px;
+            padding: 10px;
+            border: 1px solid #f44336;
+        }
+
+        .success {
+            color: #4CAF50;
+            margin-top: 10px;
+            padding: 10px;
+            border: 1px solid #4CAF50;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <table id="employees-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Position</th>
+                    <th>Email</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="employees-tbody">
+            </tbody>
+        </table>
+
+        <div class="form-section">
+            <h2 id="form-title">Add employee</h2>
+            <form id="employee-form">
+                <input type="hidden" id="employee-id">
+                <div class="form-group">
+                    <label for="name">Name:</label>
+                    <input type="text" id="name" required>
+                </div>
+                <div class="form-group">
+                    <label for="position">Position:</label>
+                    <input type="text" id="position" required>
+                </div>
+                <div class="form-group">
+                    <label for="email">E-mail:</label>
+                    <input type="email" id="email" required>
+                </div>
+                <button type="submit" id="submit-btn">Add</button>
+                <button type="button" class="hidden" id="cancel-btn" onclick="cancelEdit()">Cancel</button>
+            </form>
+            <div id="message"></div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = {
+            create: 'http://localhost:8001',
+            get: 'http://localhost:8002',
+            update: 'http://localhost:8003',
+            delete: 'http://localhost:8004'
+        };
+
+        let editingId = null;
+
+        async function loadEmployees() {
+            try {
+                const response = await fetch(`${API_BASE.get}/employees`);
+                const data = await response.json();
+                displayEmployees(data.employees || []);
+            } catch (error) {
+                showMessage('Error loading data: ' + error.message, 'error');
+            }
+        }
+
+        function displayEmployees(employees) {
+            const tbody = document.getElementById('employees-tbody');
+            tbody.innerHTML = '';
+
+            if (employees.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" style="text-align: center;">No employees</td></tr>';
+                return;
+            }
+
+            employees.forEach(emp => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${emp.id}</td>
+                    <td>${emp.name}</td>
+                    <td>${emp.position}</td>
+                    <td>${emp.email}</td>
+                    <td class="actions">
+                        <button onclick="editEmployee(${emp.id}, '${emp.name}', '${emp.position}', '${emp.email}')">Edit</button>
+                        <button onclick="deleteEmployee(${emp.id})">Delete</button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        document.getElementById('employee-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const employee = {
+                name: document.getElementById('name').value,
+                position: document.getElementById('position').value,
+                email: document.getElementById('email').value
+            };
+
+            try {
+                if (editingId) {
+                    await updateEmployee(editingId, employee);
+                } else {
+                    await createEmployee(employee);
+                }
+            } catch (error) {
+                showMessage('Error: ' + error.message, 'error');
+            }
+        });
+
+        async function createEmployee(employee) {
+            const response = await fetch(`${API_BASE.create}/employees`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(employee)
+            });
+
+            if (!response.ok) {
+                const error = await response.json();
+                throw new Error(error.detail || 'Error creating employee');
+            }
+
+            showMessage('Employee successfully added!', 'success');
+            document.getElementById('employee-form').reset();
+            loadEmployees();
+        }
+
+        async function updateEmployee(id, employee) {
+            const response = await fetch(`${API_BASE.update}/employees/${id}`, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(employee)
+            });
+
+            if (!response.ok) {
+                const error = await response.json();
+                throw new Error(error.detail || 'Error updating employee');
+            }
+
+            showMessage('Employee successfully updated!', 'success');
+            cancelEdit();
+            loadEmployees();
+        }
+
+        async function deleteEmployee(id) {
+            if (!confirm('Are you sure you want to delete this employee?')) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE.delete}/employees/${id}`, {
+                    method: 'DELETE'
+                });
+
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.detail || 'Error deleting employee');
+                }
+
+                showMessage('Employee successfully deleted!', 'success');
+                loadEmployees();
+            } catch (error) {
+                showMessage('Error: ' + error.message, 'error');
+            }
+        }
+
+        function editEmployee(id, name, position, email) {
+            editingId = id;
+            document.getElementById('employee-id').value = id;
+            document.getElementById('name').value = name;
+            document.getElementById('position').value = position;
+            document.getElementById('email').value = email;
+            document.getElementById('form-title').textContent = 'Edit employee';
+            document.getElementById('submit-btn').textContent = 'Save';
+            document.getElementById('cancel-btn').classList.remove('hidden');
+        }
+
+        function cancelEdit() {
+            editingId = null;
+            document.getElementById('employee-form').reset();
+            document.getElementById('form-title').textContent = 'Add employee';
+            document.getElementById('submit-btn').textContent = 'Add';
+            document.getElementById('cancel-btn').classList.add('hidden');
+        }
+
+        function showMessage(text, type) {
+            const messageDiv = document.getElementById('message');
+            messageDiv.textContent = text;
+            messageDiv.className = type;
+            setTimeout(() => {
+                messageDiv.textContent = '';
+                messageDiv.className = '';
+            }, 3000);
+        }
+
+        loadEmployees();
+        setInterval(loadEmployees, 5000);
+    </script>
+</body>
+
+</html>

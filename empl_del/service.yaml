@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: empl-del
+spec:
+  selector:
+    app: empl-del
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 8000
+  type: ClusterIP
+
