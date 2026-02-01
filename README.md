@@ -1,117 +1,73 @@
-# k8s-usage
+# 👨‍💻 Employee Management (K8S)
+A microservices-based application for managing employee data—create, update, delete, and retrieve records. This repository demonstrates hands-on Kubernetes (k8s) deployment and management of scalable microservices.
 
-Practical Kubernetes usage guide for developers and DevOps engineers. A hands-on example demonstrating microservices deployment, service communication, and persistent storage in Kubernetes.
+## 🚀 Features
+- **Create Employee**: The system allows for the creation of new employee records, including attributes such as ID, name, position, and email.
+- **Update Employee**: Existing employee records can be updated, with validation to prevent conflicts, such as duplicate email addresses.
+- **Delete Employee**: Employee records can be deleted based on their ID, ensuring that the system remains up-to-date and accurate.
+- **Get Employee**: The system provides endpoints for retrieving employee records, either all at once or by specific ID, facilitating easy access to employee data.
+- **Health Checks**: Basic health check and root endpoints are included for monitoring the services, ensuring they are operational and responsive.
 
-## Overview
+## 🛠️ Tech Stack
+- **FastAPI**: Used as the web framework for building the APIs.
+- **Starlette**: Utilized for handling CORS requests.
+- **Pydantic**: Employed for defining the structure of the employee data models.
+- **Logging**: Implemented for logging events and errors.
+- **JSON and OS**: Used for interacting with the JSON data file.
+- **Kubernetes**: The system is deployed using Kubernetes, with Service objects defined for each service.
+- **Docker**: Docker images are used for containerization.
+- **Persistent Volume Claim (PVC)**: Used for requesting storage resources for the application.
 
-This project demonstrates a microservices architecture with 4 independent services for employee management:
-- **empl-cre** - Create employees
-- **empl-del** - Delete employees  
-- **empl-upd** - Update employees
-- **empl-get** - Get employees
+## 📦 Installation
+### Prerequisites
+- Kubernetes cluster
+- Docker
+- FastAPI
+- Pydantic
+- Starlette
 
-All services share a persistent volume for data storage and communicate via Kubernetes Services.
+### Installation Steps
+1. Clone the repository.
+2. Build the Docker images for each service.
+3. Apply the Kubernetes configurations (deployments and services).
+4. Configure the Persistent Volume Claim for storage.
 
-## Project Structure
+## 💻 Usage
+1. Access the services through their respective endpoints.
+2. Use the `create` endpoint to add new employee records.
+3. Utilize the `update` endpoint to modify existing records.
+4. Employ the `delete` endpoint to remove employee records.
+5. Leverage the `get` endpoint to retrieve employee data.
 
+## 📂 Project Structure
 ```
-k8s-usage/
-├── empl_cre/          # Create service
-├── empl_del/          # Delete service
-├── empl_upd/          # Update service
-├── empl_get/          # Get service
-├── scripts/           # Build and deployment scripts
-│   ├── build-images.sh
-│   ├── deploy.sh
-│   └── start-services.sh
-├── template/          # Frontend template
-│   └── index.html
-└── storage.yaml       # PersistentVolumeClaim
-```
-
-## Quick Start
-
-### 1. Build Docker Images
-
-```bash
-./scripts/build-images.sh
-```
-
-### 2. Deploy to Kubernetes
-
-```bash
-./scripts/deploy.sh
-```
-
-This script will:
-- Load images into minikube
-- Create persistent storage
-- Deploy all services
-- Wait for pods to be ready
-
-### 3. Start Port Forwarding
-
-```bash
-./scripts/start-services.sh
-```
-
-### 4. Open Frontend
-
-Open `template/index.html` in your browser.
-
-## Manual Deployment
-
-```bash
-# Load images to minikube
-docker save empl-cre:latest empl-del:latest empl-upd:latest empl-get:latest | minikube image load -
-
-# Create storage
-kubectl apply -f storage.yaml
-
-# Deploy services
-kubectl apply -f empl_cre/
-kubectl apply -f empl_del/
-kubectl apply -f empl_upd/
-kubectl apply -f empl_get/
+empl_cre/
+|-- main.py
+|-- service.yaml
+|-- deployment.yaml
+empl_upd/
+|-- main.py
+|-- service.yaml
+|-- deployment.yaml
+empl_del/
+|-- main.py
+|-- service.yaml
+|-- deployment.yaml
+empl_get/
+|-- main.py
+|-- service.yaml
+|-- deployment.yaml
+storage.yaml
+template/
+|-- index.html
+README.md
 ```
 
-## Updating Services
+## 🤝 Contributing
+Contributions are welcome. Please submit a pull request with your changes and a brief description of what you've added or modified.
 
-After code changes:
+## 📝 License
+This project is licensed under the MIT License.
 
-```bash
-# Rebuild images
-./scripts/build-images.sh
-
-# Reload to minikube
-docker save empl-cre:latest empl-del:latest empl-upd:latest empl-get:latest | minikube image load -
-
-# Restart deployments
-kubectl rollout restart deployment empl-cre empl-del empl-upd empl-get
-```
-
-## Useful Commands
-
-```bash
-# Check status
-kubectl get pods
-kubectl get services
-
-# View logs
-kubectl logs -l app=empl-get --tail=50
-
-# Check data in volume
-kubectl exec -it <pod-name> -- cat /data/employees.json
-
-# Clean up
-kubectl delete -f storage.yaml
-kubectl delete -f empl_cre/ -f empl_del/ -f empl_upd/ -f empl_get/
-```
-
-## Technologies
-
-- **Backend**: Python, FastAPI
-- **Containerization**: Docker
-- **Orchestration**: Kubernetes (minikube)
-- **Storage**: PersistentVolumeClaim
-- **Frontend**: HTML, JavaScript
+## 📬 Contact
+For questions, suggestions, or issues, please contact us at [glebanya.com@gmail.com](mailto:glebanya.com@gmail.com).
